@@ -1,0 +1,295 @@
+{
+  "name": "Projeto 2",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.message.text }}",
+        "options": {
+          "systemMessage": "Você é um assistente que coleta dados do usuário. Pergunte primeiro o nome, depois o telefone, depois o email. Guarde cada resposta separada. Salve no google sheets e no supabase os dados de acordo com as colunas.\n\nSe o usuário não responder corretamente, peça para repetir.  \nQuando todos os dados estiverem coletados, confirme e finalize.  \n\nUse emojins e seja bem cordial e natural"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        -672,
+        -240
+      ],
+      "id": "54bb5b25-650d-4a0f-b819-0d3e6d59818b",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o",
+          "mode": "list",
+          "cachedResultName": "gpt-4o"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        -816,
+        0
+      ],
+      "id": "a00aebb4-7a12-431f-b26c-661ef18fea77",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "8n0MRcKj3HjF4YBy",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Gatilho Telegram').item.json.message.chat.id }}",
+        "text": "={{ $json.output }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -16,
+        -240
+      ],
+      "id": "a682d3bc-2080-419f-830e-486a8d9d2942",
+      "name": "Resposta IA",
+      "webhookId": "d1658d9a-07f0-411d-b20b-d4b0be218dde",
+      "credentials": {
+        "telegramApi": {
+          "id": "kMAIE1x1FNdCaw80",
+          "name": "Telegram account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Gatilho Telegram').item.json.message.chat.id }}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        -656,
+        48
+      ],
+      "id": "c8146ef7-3040-477e-9b53-39993f766673",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1nhUx1GJPJyXcx1F-LjkbsvaCPtdtXFipLVp8EWWKBHg",
+          "mode": "list",
+          "cachedResultName": "Base cadastro N8N",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1nhUx1GJPJyXcx1F-LjkbsvaCPtdtXFipLVp8EWWKBHg/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Página1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1nhUx1GJPJyXcx1F-LjkbsvaCPtdtXFipLVp8EWWKBHg/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "nome": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('nome', ``, 'string') }}",
+            "telefone": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('telefone', ``, 'string') }}",
+            "email": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('email', ``, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "nome",
+              "displayName": "nome",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "telefone",
+              "displayName": "telefone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        -480,
+        32
+      ],
+      "id": "d6398f3f-b4c6-47ae-8e6d-f10a2ee5114e",
+      "name": "Salvar dados",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "hl1vDdVzESX6EUFw",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -1008,
+        -240
+      ],
+      "id": "a3c6804e-3015-493d-8ccc-72043b1022d5",
+      "name": "Gatilho Telegram",
+      "webhookId": "dcc86260-ec16-45fc-99d7-ef8d2cb4debe",
+      "credentials": {
+        "telegramApi": {
+          "id": "kMAIE1x1FNdCaw80",
+          "name": "Telegram account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "tableId": "Cadastro",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "nome",
+              "fieldValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('fieldValues1_Field_Value', ``, 'string') }}"
+            },
+            {
+              "fieldId": "telefone",
+              "fieldValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('fieldValues1_Field_Value', ``, 'string') }}"
+            },
+            {
+              "fieldId": "email",
+              "fieldValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('fieldValues2_Field_Value', ``, 'string') }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabaseTool",
+      "typeVersion": 1,
+      "position": [
+        -304,
+        -16
+      ],
+      "id": "94559be5-678e-4bb4-988b-3805185c6d2d",
+      "name": "Salvar dados supabase",
+      "credentials": {
+        "supabaseApi": {
+          "id": "qz5B9CL6SH8NaHnj",
+          "name": "Supabase account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Resposta IA",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Salvar dados": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gatilho Telegram": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Salvar dados supabase": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "f92a2c0e-10da-4080-b451-37168ee5eefb",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "143630d2fde4c9bac2b85aba0088f8b22255d4409f9e750aa2bd92debe391eca"
+  },
+  "id": "VPdDUY3JO9mkx7Mu",
+  "tags": []
+}
